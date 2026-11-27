@@ -12,8 +12,7 @@ housekeeping.
 
 ## Commands
 
-No command exists yet: the repo is being bootstrapped. Commands will run from the repo root, through the root
-`Makefile`.
+Commands run from the repo root, through the root `Makefile`. Read it for the targets.
 
 ## Architecture
 
