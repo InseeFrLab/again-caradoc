@@ -1,0 +1,39 @@
+# Development only: each service is built from its 'development' target and restarts when the code changes.
+# Start it from the repo root with 'make start'. It needs 'infra/.env': copy 'infra/.env.example'.
+#
+# Behind a proxy, set 'HTTP_PROXY', 'HTTPS_PROXY' and 'NO_PROXY' in the shell or in 'infra/.env'. The entries
+# without a value below pass them to the build and to the container. Without a proxy, they pass nothing.
+
+name: caradoc
+
+services:
+  control-api:
+    build:
+      context: ..
+      dockerfile: backend/services/control-api/Dockerfile
+      target: development
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+    env_file:
+      - .env
+    environment:
+      - HTTP_PROXY
+      - HTTPS_PROXY
+      - NO_PROXY
+    ports:
+      - "8000:8000"
+    develop:
+      watch:
+        # A changed file of this service or of a shared library is copied into the container, and the server
+        # restarts. The code of the other services is not watched.
+        - action: sync
+          path: ../backend/services/control-api
+          target: /app/backend/services/control-api
+        - action: sync
+          path: ../backend/libs
+          target: /app/backend/libs
+        # A changed 'uv.lock' means other dependencies, so the image is rebuilt.
+        - action: rebuild
+          path: ../uv.lock

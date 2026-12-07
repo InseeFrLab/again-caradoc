@@ -47,7 +47,7 @@ Examples: components `caradoc-core`, `chat-service`, `web`; a workflow `document
 ## Breaking changes
 
 - Mark with `!` after the scope plus a `BREAKING CHANGE:` footer stating the migration:
-  `feat(caradoc-core)!: replace AppError context kwargs`.
+  `feat(caradoc-core)!: replace CaradocError context kwargs`.
 - Mark it when the change forces action outside this repo, or changes behaviour silently: a renamed
   `error_code`, a changed response shape, a renamed environment variable, different transaction semantics.
 - Moving a module or renaming a parameter is not breaking. It fails loudly at import and the dependents are

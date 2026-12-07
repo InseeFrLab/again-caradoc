@@ -36,3 +36,4 @@ __pycache__/
 # Specific files
 # ------------
 docs/Workflows and activities.md
+.claude/rules/personal-preferences.md

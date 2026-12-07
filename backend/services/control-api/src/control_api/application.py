@@ -1,0 +1,54 @@
+"""Builds the FastAPI application of the Control API."""
+
+from typing import Any
+
+from asgi_correlation_id import CorrelationIdMiddleware
+from caradoc_core.exceptions.exception_handlers import register_exception_handlers
+from caradoc_core.middlewares.request_logging import RequestLoggingMiddleware
+from caradoc_core.models.error_response import ErrorResponse
+from fastapi import FastAPI, status
+
+from control_api.routes import health
+
+
+def create_application(
+    is_production: bool,
+    access_log_excluded_path_prefixes: tuple[str, ...],
+) -> FastAPI:
+    """Build the FastAPI application of the Control API.
+
+    Args:
+        is_production: Whether the service runs in production.
+        access_log_excluded_path_prefixes: Path prefixes of the requests to leave out of the access log.
+
+    Returns:
+        The application, with its exception handlers, its middlewares and its routes.
+    """
+    # FastAPI documents its own body for a 422. Ours is 'ErrorResponse', which the exception handlers write.
+    # The dict has a declared type because PyCharm rejects the same dict when it is written inside the call.
+    responses: dict[int | str, dict[str, Any]] = {
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+        },
+    }
+    app = FastAPI(
+        title="Control API",
+        responses=responses,
+    )
+
+    register_exception_handlers(
+        app=app,
+        is_production=is_production,
+    )
+
+    # The order matters. 'CorrelationIdMiddleware' is added last, so it wraps 'RequestLoggingMiddleware': the
+    # request ID exists when the first line is logged.
+    app.add_middleware(
+        RequestLoggingMiddleware,
+        access_log_excluded_path_prefixes=access_log_excluded_path_prefixes,
+    )
+    app.add_middleware(CorrelationIdMiddleware)
+
+    app.include_router(health.router)
+
+    return app

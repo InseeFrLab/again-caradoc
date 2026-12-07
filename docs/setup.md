@@ -48,3 +48,49 @@ uv run pre-commit install
 ```
 
 - Writes: `.git/hooks/pre-commit`. Git does not version that file, so each clone runs the command once.
+
+## Containers
+
+### Docker coding assistance
+
+- Source: https://docs.docker.com/ai/skills/install/
+- Gives: Docker's plugin for Claude Code, with its skills for Dockerfiles and Compose files, and the `docker-docs` MCP
+  server, which searches the Docker docs. It needs no login.
+- Needs: nothing.
+
+```bash
+claude plugin marketplace add docker/skills --scope project
+claude plugin install docker-skills@docker --scope project
+```
+
+- Then: restart Claude Code.
+- Writes: `.claude/settings.json`. Commit it.
+
+### Local services
+
+- Gives: the services running in containers. A service restarts when its code changes.
+- Needs: Docker with Compose, or Podman with `docker-compose`, which `podman compose` runs.
+
+```bash
+cp infra/.env.example infra/.env
+make start
+```
+
+- Then: Ctrl+C stops the services, and `make stop` removes their containers. With Podman, add `CONTAINER_TOOL=podman`
+  to both `make` commands.
+- Writes: `infra/.env`. Git ignores that file, so each clone runs the copy once.
+
+### Behind a proxy
+
+- Gives: the image builds and the containers reach the outside through the proxy.
+- Needs: the address of the proxy. Without a proxy, skip this part: nothing is passed.
+
+Set the three variables in the shell, or write them in `infra/.env`, then run `make start`:
+
+```bash
+export HTTP_PROXY=http://<proxy-host>:<port>
+export HTTPS_PROXY=http://<proxy-host>:<port>
+export NO_PROXY=localhost,127.0.0.1
+```
+
+- `NO_PROXY` lists the hosts to reach without the proxy.

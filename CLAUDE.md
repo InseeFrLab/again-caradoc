@@ -85,6 +85,12 @@ which part: `delete_superseded_version_artifacts`.
 - Read the current official docs of a library or framework before using it or proposing a pattern with it. Prefer its
   docs MCP server or its bundled skill when one is available. Use current APIs and recommended patterns, never
   remembered ones.
+- Code or files I give you are input to review, not a model to copy. Check them against the current docs and our
+  rules, say what is wrong or dated, and propose the correction.
+- Before recommending a design that has several valid ways, read how recognized production applications built on the
+  same stack do it, in their source code. Name each application and what it does. Their choice is evidence, not the
+  answer: when it does not fit our rules or constraints, say so. Skip this for a small choice, because a survey costs
+  time and tokens.
 - Consult me before any important decision.
 
 ## Conventions
@@ -92,15 +98,34 @@ which part: `delete_superseded_version_artifacts`.
 ### Code
 
 - Screen labels are French. Code, identifiers, comments and documentation are English.
+- In a code comment, in any language, put single quotes around a name taken from the code: a module, a function, a
+  class, a variable, a parameter, a field. Never backticks or double quotes. This covers docstrings and doc comments
+  too. Example: `'ProcessorFormatter' adds the '_record' field`.
 
 ### API
 
-- Each API has its own versioned prefix: the Control API under `/v1/control/`, the Jobs API under `/v1/jobs/`, the
-  Query API under `/v1/chat/`.
-- Every request carries the identity provider's bearer token. No cookie, no API session.
+- Each API has its own versioned prefix. Example: the Control API under `/v1/control/`, the Jobs API under
+  `/v1/jobs/`.
+- Every request carries the identity provider's token. How it travels, in a bearer header or in a secure cookie, is
+  not decided yet: ask before building the token check.
+- The health route `/health` is the one exception to both: it sits outside the prefix and takes no token, because
+  the platform's probe calls it without one.
 - Starting a job answers `202` with `{job_id}`.
 - A FastAPI dependency is exported with an `Annotated` alias next to it, so a route declares a type instead of repeating
   `= Depends(...)`.
+
+### Containers
+
+- A Dockerfile and a Compose file work with Docker and with Podman, because the administration may require Podman. So
+  test a change to one of them with both tools.
+- A Dockerfile has no `# syntax` line, even though the Docker docs recommend one. With that line, Docker asks Docker Hub
+  for a Dockerfile reader at each build, and Podman ignores the line. So a Dockerfile uses only what both tools read on
+  their own.
+- A Dockerfile has no `HEALTHCHECK`, because Podman ignores it in its default image format. The platform's probe calls
+  `/health` instead.
+- Both files work with or without a proxy. A Dockerfile declares no proxy variable, because Docker and Podman already
+  accept `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` as build arguments. The Compose file passes the three to the build
+  and to the container when they are set, and passes nothing otherwise.
 
 ## Known traps
 
@@ -109,3 +134,6 @@ Add an entry here every time we lose time on something.
 - Always sync with `uv sync --all-packages`, never a plain `uv sync`. A plain `uv sync` installs only what the root
   project needs, so it removes from `.venv` what only the members need. The FastAPI skill link, which points into
   `.venv`, then leads nowhere.
+- Start a service with its import string, as in `fastapi run --entrypoint control_api.main:app`, never with a file
+  path. With a file path, the `fastapi` command imports the module itself, before uvicorn sets up its loggers. So
+  uvicorn puts its own handlers back, and its lines leave in uvicorn's format instead of JSON.

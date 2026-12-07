@@ -1,13 +1,20 @@
 {
+  "enabledPlugins": {
+    "temporal@temporal-marketplace": true,
+    "docker-skills@docker": true
+  },
   "extraKnownMarketplaces": {
     "temporal-marketplace": {
       "source": {
         "source": "github",
         "repo": "temporalio/claude-temporal-plugin"
       }
+    },
+    "docker": {
+      "source": {
+        "source": "github",
+        "repo": "docker/skills"
+      }
     }
-  },
-  "enabledPlugins": {
-    "temporal@temporal-marketplace": true
   }
 }

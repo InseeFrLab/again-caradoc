@@ -6,7 +6,9 @@ Default to pure: same arguments in, same value out.
 
 - Never mutate an argument. Return a new value.
 - Importing a module must not do work: no file, network or database access, no `datetime.now()` at module
-  level. Do it in a function called at startup.
+  level. Do it in a function called at startup. The one exception is the entry module of an API, such as
+  `control_api.main`, because the server imports it to find a module-level `app`. So nothing else imports that
+  module.
 - Pass the specific values a function needs, not the whole settings object. Only startup code reads settings.
 
 ## Typing and syntax
@@ -53,8 +55,9 @@ Spell names out. The reader should not have to look up what something holds.
 - Dicts, lists and other collections: one entry per line, including as call arguments. The formatter joins
   short collections onto one line; a **trailing comma on the last entry** keeps them one per line, so write one.
 - Signatures with two or more parameters: one per line, with the same trailing comma.
-- Calls with two or more arguments: one per line, each one named. Positional only where the function
-  forbids keywords: `getattr(obj, name, default)`.
+- Calls with two or more arguments: one per line, each one named. An argument stays positional where the
+  function forbids keywords, as in `getattr(obj, name, default)`, or where the library's own docs pass it by
+  position, as in `app.add_middleware(SomeMiddleware, option=value)`.
 - Imports at the top of the module, never inside a function.
 - Text on several lines: a triple-quoted string.
 - Never glue adjacent literals or chain `+`: implicit concatenation drops the space at line breaks.

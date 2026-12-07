@@ -7,8 +7,15 @@ authors = [
     { name = "Mamadou Diallo-Ext", email = "mamadou.diallo-ext@insee.fr" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "asgi-correlation-id>=5.0.1",
+    "fastapi>=0.165.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "rich>=15.0.0",
+    "structlog>=26.1.0",
+]
 
 [build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
+requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
