@@ -1,7 +1,12 @@
-.PHONY: install lint-and-format check-lint-and-format typecheck start stop
+.PHONY: install lint-and-format check-lint-and-format typecheck start start-services start-console stop \
+	build-production-images
 
 # The tool that runs the containers: 'docker' or 'podman'. Example: make start CONTAINER_TOOL=podman
 CONTAINER_TOOL ?= docker
+
+# Passes the proxy variables of the shell to an image build. An argument without a value takes the value of the
+# shell, and passes nothing when the shell does not set it.
+PROXY_BUILD_ARGUMENTS = --build-arg HTTP_PROXY --build-arg HTTPS_PROXY --build-arg NO_PROXY
 
 # Install every workspace member, the console's packages and the git hook.
 install:
@@ -28,10 +33,36 @@ typecheck:
 	uv run --all-packages ty check
 	bun run --cwd frontend/console typecheck
 
-# Build and start the services. A service restarts when its code changes. Ctrl+C stops them.
+# Start everything for development: the services in containers, and the console's dev server on the machine. Ctrl+C
+# stops both.
+# The recipe starts a second 'make' and gives it the two targets below. '$(MAKE)' is the path of the 'make' program
+# that is running, so the second one is the same program. It receives the variables given on the command line, such
+# as 'CONTAINER_TOOL'. '--jobs=2' lets it run two targets at the same time, so the two share the terminal. Without
+# it, 'make' would start the dev server only after the services have ended.
 start:
-	$(CONTAINER_TOOL) compose --file infra/compose.yaml up --build --watch
+	$(MAKE) --jobs=2 start-services start-console
+
+# Build and start the services. A service restarts when its code changes. Ctrl+C stops them.
+# '--menu=false' turns off Compose's keyboard shortcuts. With them, Compose takes the keyboard for itself, and Ctrl+C
+# no longer stops the dev server that 'start' runs in the same terminal.
+start-services:
+	$(CONTAINER_TOOL) compose --file infra/compose.yaml up --build --watch --menu=false
+
+# Start the console's dev server, on http://localhost:5180. A page updates when its code changes. Ctrl+C stops it.
+# '--clearScreen false' keeps Vite from clearing the terminal, which would hide the lines of the services.
+start-console:
+	bun run --cwd frontend/console dev --clearScreen false
 
 # Stop the services and remove their containers.
 stop:
 	$(CONTAINER_TOOL) compose --file infra/compose.yaml down
+
+# Build the production image of every component, as 'caradoc-<component>:production'. Development does not need
+# them: this checks that they still build.
+# 'production' is the name of the Dockerfile target, not of an environment. It keeps these images apart from the
+# development image, which Compose builds under the name 'caradoc-control-api'.
+build-production-images:
+	$(CONTAINER_TOOL) build $(PROXY_BUILD_ARGUMENTS) --file backend/services/control-api/Dockerfile \
+		--target production --tag caradoc-control-api:production .
+	$(CONTAINER_TOOL) build $(PROXY_BUILD_ARGUMENTS) --file frontend/console/Dockerfile \
+		--target production --tag caradoc-console:production .

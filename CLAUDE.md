@@ -77,7 +77,8 @@ which part: `delete_superseded_version_artifacts`.
   its project.
 - Every LLM, embedding and reranker call goes through the LLM gateway. Never call a provider SDK directly.
 - Logs are structured JSON. Each line carries the ids that apply: the request id in an API, the job id in a job, the
-  project id when there is one. Never file content.
+  project id when there is one as an example. Never file content. One exception: in a front-end image, nginx's own error
+  and startup lines stay text, because nginx has no setting for their format.
 
 ### Scope
 
@@ -137,3 +138,10 @@ Add an entry here every time we lose time on something.
 - Start a service with its import string, as in `fastapi run --entrypoint control_api.main:app`, never with a file
   path. With a file path, the `fastapi` command imports the module itself, before uvicorn sets up its loggers. So
   uvicorn puts its own handlers back, and its lines leave in uvicorn's format instead of JSON.
+- Build a front-end on a Node image with the bun program copied in, never on bun's own image. That image has no
+  Node, so bun runs Vite in its place, and the built files differ from the ones built on a developer's machine.
+- Never pass `--no-cache` to `docker build` to time or test a step that uses a cache mount. With that flag, Docker
+  starts the step with an empty cache mount, so the step downloads everything again. Podman keeps the cache mount.
+- A program that shares a terminal with `docker compose up` needs `--menu=false` on the Compose command. Otherwise,
+  Compose's keyboard shortcuts take the keyboard for themselves, so Ctrl+C sends no signal, and the other program
+  never stops. `make start` runs the services and the console's dev server in one terminal this way.

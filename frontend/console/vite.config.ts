@@ -16,4 +16,18 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
   ],
+  server: {
+    // A port of our own, not Vite's default 5173, which any other Vite project on the machine also asks for.
+    port: 5180,
+    // If the port is taken, the dev server stops with an error. Without this, it would move to the next port, and the
+    // address of the console would change.
+    strictPort: true,
+    // In development, the dev server passes the calls to an API on to that API. So the browser talks to one address,
+    // as in production, where the ingress does this routing, and no API needs CORS. One entry per API.
+    proxy: {
+      // The Control API, on the port that 'infra/compose.yaml' publishes. The key ends with a slash: without it,
+      // any path that starts with the same letters would match, such as '/v1/controls'.
+      "/v1/control/": "http://localhost:8000",
+    },
+  },
 })

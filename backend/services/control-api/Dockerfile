@@ -3,8 +3,12 @@
 # Two targets: 'development' restarts the server when the code changes, 'production' holds only the virtual
 # environment.
 #
-# Behind a proxy, pass 'HTTP_PROXY', 'HTTPS_PROXY' and 'NO_PROXY' as build arguments. Docker and Podman predefine
-# them, so no line here declares them and the image does not keep their values.
+# Behind a proxy, set 'HTTP_PROXY', 'HTTPS_PROXY' and 'NO_PROXY' in the shell, then name each one as a build
+# argument. Without a value, the argument takes the value of the shell:
+#   docker build --build-arg HTTP_PROXY --build-arg HTTPS_PROXY --build-arg NO_PROXY \
+#     --file backend/services/control-api/Dockerfile --target production .
+# Docker and Podman predefine these three arguments, so no line here declares them and the image does not keep
+# their values.
 
 # The stage both targets start from. The full image address works the same on Docker and Podman.
 FROM docker.io/library/python:3.14-slim-trixie AS dependencies
