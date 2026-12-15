@@ -3,11 +3,11 @@
 from typing import Any
 
 from asgi_correlation_id import CorrelationIdMiddleware
+from fastapi import FastAPI, status
+
 from caradoc_core.exceptions.exception_handlers import register_exception_handlers
 from caradoc_core.middlewares.request_logging import RequestLoggingMiddleware
 from caradoc_core.models.error_response import ErrorResponse
-from fastapi import FastAPI, status
-
 from control_api.routes import health
 
 

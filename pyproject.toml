@@ -19,6 +19,12 @@ dev = [
 
 [tool.ruff]
 line-length = 120
+# Where the workspace members keep their packages. Ruff then sorts an import of one of them as our own code,
+# after the third-party packages.
+src = [
+    "backend/libs/*/src",
+    "backend/services/*/src",
+]
 
 [tool.ruff.lint]
 # Ruff's default rules stay on. These groups are added to them.

@@ -9,7 +9,6 @@ explains why.
 
 from caradoc_core.logging.configuration import configure_logging
 from caradoc_core.settings.core import CoreSettings
-
 from control_api.application import create_application
 
 settings = CoreSettings()
