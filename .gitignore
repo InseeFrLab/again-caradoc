@@ -9,6 +9,7 @@
 # OS / editor junk
 # ----------------
 .idea/
+.DS_Store
 
 # --------------------
 # keys and credentials
@@ -26,6 +27,13 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# ------------------
+# Frontend artifacts
+# ------------------
+node_modules/
+dist/
+.tanstack/
 
 # ----------------
 # IDE module files

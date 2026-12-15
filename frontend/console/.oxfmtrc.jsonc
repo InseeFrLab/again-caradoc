@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "semi": false,
+  "sortImports": true,
+  // Files ignored through '.gitignore' are already skipped. So this list holds only files that git tracks.
+  "ignorePatterns": ["src/routeTree.gen.ts"],
+  "overrides": [
+    {
+      // JetBrains IDEs accept comments in a '.jsonc' file, but report a trailing comma as an error.
+      "files": ["*.jsonc"],
+      "options": {
+        "trailingComma": "none"
+      }
+    }
+  ]
+}

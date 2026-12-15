@@ -1,25 +1,57 @@
 repos:
   - repo: local
     hooks:
+      # Check that 'uv.lock' still matches the 'pyproject.toml' files. Changes nothing.
       - id: uv-lock-check
-        name: uv lock check
+        name: "backend: lock file check (uv)"
         entry: uv lock --check
         language: unsupported
         files: (^|/)pyproject\.toml$|^uv\.lock$
         pass_filenames: false
+      # Lint the staged Python files and apply the safe fixes.
       - id: ruff-lint
-        name: ruff lint
+        name: "backend: lint (ruff)"
         entry: uv run ruff check --fix
         language: unsupported
         types: [ python ]
+      # Format the staged Python files, and the Python code blocks of the staged Markdown files.
       - id: ruff-format
-        name: ruff format
+        name: "backend: format (ruff)"
         entry: uv run ruff format
         language: unsupported
         types_or: [ python, pyi, markdown ]
+      # Type check all the Python code, because a change in one file can break another.
       - id: ty
-        name: ty type check
+        name: "backend: type check (ty)"
         entry: uv run --all-packages ty check
         language: unsupported
         types: [ python ]
+        pass_filenames: false
+      # Check that 'bun.lock' still matches the console's 'package.json'. Changes nothing.
+      - id: bun-lock-check
+        name: "console: lock file check (bun)"
+        entry: bun install --cwd frontend/console --frozen-lockfile --dry-run
+        language: unsupported
+        files: ^frontend/console/(package\.json|bun\.lock)$
+        pass_filenames: false
+      # Lint the whole console and apply the safe fixes.
+      - id: oxlint
+        name: "console: lint (oxlint)"
+        entry: bun run --cwd frontend/console lint:fix
+        language: unsupported
+        files: ^frontend/console/
+        pass_filenames: false
+      # Format the whole console.
+      - id: oxfmt
+        name: "console: format (oxfmt)"
+        entry: bun run --cwd frontend/console fmt
+        language: unsupported
+        files: ^frontend/console/
+        pass_filenames: false
+      # Type check the whole console, because a change in one file can break another.
+      - id: tsc
+        name: "console: type check (tsc)"
+        entry: bun run --cwd frontend/console typecheck
+        language: unsupported
+        files: ^frontend/console/
         pass_filenames: false

@@ -37,11 +37,26 @@ claude mcp add --scope project --transport http temporal-docs https://temporal.m
 - Then: restart Claude Code, run `/mcp` and log in to `temporal-docs` with a Google or GitHub account.
 - Writes: `.claude/settings.json` and `.mcp.json`. Commit them.
 
-### Git hooks
+## Frontend
+
+### Console packages
+
+- Source: https://bun.com/docs/pm/cli/install
+- Gives: the console's packages, with its tools: Vite, TypeScript, Oxlint and Oxfmt.
+- Needs: bun, and Node.js 22.12 or later. Node.js 20 works too, from 20.19.
+
+```bash
+bun install --cwd frontend/console
+```
+
+- Writes: `frontend/console/node_modules/`. Git ignores that folder, so each clone runs the command.
+
+## Git hooks
 
 - Source: https://pre-commit.com/#3-install-the-git-hook-scripts
-- Gives: ruff and ty run on every commit, as set in `.pre-commit-config.yaml`.
-- Needs: the dev tools installed (`uv sync --all-packages`).
+- Gives: the checks of `.pre-commit-config.yaml` run on every commit, on the Python code and on the console.
+- Needs: the dev tools installed (`uv sync --all-packages`) and the console's packages
+  (`bun install --cwd frontend/console`).
 
 ```bash
 uv run pre-commit install
