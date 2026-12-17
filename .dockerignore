@@ -10,6 +10,9 @@
 **/node_modules
 **/dist
 **/.tanstack
+**/.vitest
+**/test-results
+**/.playwright-cli
 **/.DS_Store
 **/.env*
 **/*.pem

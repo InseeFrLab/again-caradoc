@@ -4,7 +4,9 @@
   "semi": false,
   "sortImports": true,
   // Files ignored through '.gitignore' are already skipped. So this list holds only files that git tracks.
-  "ignorePatterns": ["src/routeTree.gen.ts"],
+  // 'CLAUDE.md' is left out because TanStack Intent puts its own layout back in it at each run: formatting it would
+  // make the two tools undo each other.
+  "ignorePatterns": ["src/routeTree.gen.ts", "CLAUDE.md"],
   "overrides": [
     {
       // JetBrains IDEs accept comments in a '.jsonc' file, but report a trailing comma as an error.

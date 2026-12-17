@@ -1,5 +1,9 @@
-.PHONY: install lint-and-format check-lint-and-format typecheck start start-services start-console stop \
-	build-production-images
+.PHONY: install lint-and-format check-lint-and-format typecheck test check test-e2e start start-services \
+	start-console stop build-production-images
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Settings -------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
 
 # The tool that runs the containers: 'docker' or 'podman'. Example: make start CONTAINER_TOOL=podman
 CONTAINER_TOOL ?= docker
@@ -8,11 +12,20 @@ CONTAINER_TOOL ?= docker
 # shell, and passes nothing when the shell does not set it.
 PROXY_BUILD_ARGUMENTS = --build-arg HTTP_PROXY --build-arg HTTPS_PROXY --build-arg NO_PROXY
 
-# Install every workspace member, the console's packages and the git hook.
+# ----------------------------------------------------------------------------------------------------------------------
+# Install --------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Install every workspace member, the console's packages, the browser of the tests and the git hook.
 install:
 	uv sync --all-packages
 	bun install --cwd frontend/console
+	bun run --cwd frontend/console playwright install chromium
 	uv run pre-commit install
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Checks ---------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Rewrite files: apply the lint fixes, then format.
 lint-and-format:
@@ -32,6 +45,22 @@ check-lint-and-format:
 typecheck:
 	uv run --all-packages ty check
 	bun run --cwd frontend/console typecheck
+
+# Run the console's component tests, in a real browser that shows no window.
+test:
+	bun run --cwd frontend/console test
+
+# Run every check that needs nothing running: format, lint, types and the component tests.
+check: check-lint-and-format typecheck test
+
+# Run the console's end-to-end tests, against the running console and the real Control API. The services and the
+# dev server are started when they do not run yet, then stopped.
+test-e2e:
+	bun run --cwd frontend/console test:e2e
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Local development ----------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Start everything for development: the services in containers, and the console's dev server on the machine. Ctrl+C
 # stops both.
@@ -56,6 +85,10 @@ start-console:
 # Stop the services and remove their containers.
 stop:
 	$(CONTAINER_TOOL) compose --file infra/compose.yaml down
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Production images ----------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
 
 # Build the production image of every component, as 'caradoc-<component>:production'. Development does not need
 # them: this checks that they still build.

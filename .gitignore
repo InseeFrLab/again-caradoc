@@ -34,6 +34,8 @@ __pycache__/
 node_modules/
 dist/
 .tanstack/
+.vitest/
+test-results/
 
 # ----------------
 # IDE module files

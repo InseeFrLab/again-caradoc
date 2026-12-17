@@ -1,7 +1,8 @@
 import babel from "@rolldown/plugin-babel"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { playwright } from "@vitest/browser-playwright"
+import { defineConfig, configDefaults } from "vitest/config"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +13,8 @@ export default defineConfig({
       autoCodeSplitting: true,
       // Must match what Oxfmt writes (see '.oxfmtrc.jsonc'), so a new route file passes the format check.
       quoteStyle: "double",
+      // A test file sits next to the route file it tests. Without this, the plugin takes it for a route.
+      routeFileIgnorePattern: "\\.test\\.",
     }),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
@@ -28,6 +31,21 @@ export default defineConfig({
       // The Control API, on the port that 'infra/compose.yaml' publishes. The key ends with a slash: without it,
       // any path that starts with the same letters would match, such as '/v1/controls'.
       "/v1/control/": "http://localhost:8000",
+    },
+  },
+  // The component tests. Vitest runs them in a real browser, the one of Playwright.
+  test: {
+    // The files under 'e2e' are end-to-end tests, which Playwright runs.
+    exclude: [...configDefaults.exclude, "e2e/**"],
+    // Before each test, Vitest puts back what an earlier test replaced with 'vi.spyOn', so a fake cannot leak into
+    // the next test.
+    restoreMocks: true,
+    browser: {
+      enabled: true,
+      // The browser shows no window.
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: "chromium" }],
     },
   },
 })

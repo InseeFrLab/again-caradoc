@@ -2,12 +2,12 @@
 
 Run every command from the repo root.
 
-The page follows the order of a first setup: install, then run. The last part sets up the coding assistance, which
-is done once for the repo, not once per clone.
+The page follows the order of a first setup: install, then run, then check. The last part sets up the coding
+assistance, which is done once for the repo, not once per clone.
 
 ## Install
 
-`make install` runs the three commands of this part, in this order.
+`make install` runs the four commands of this part, in this order.
 
 ### Python packages
 
@@ -21,11 +21,13 @@ uv sync --all-packages
 
 - Writes: the root `.venv/`. Git ignores that folder, so each clone runs the command.
 
-### Console packages
+### Console front-end packages
 
 - Source: https://bun.com/docs/pm/cli/install
-- Gives: the console's packages, with its tools: Vite, TypeScript, Oxlint and Oxfmt.
-- Needs: bun, and Node.js 22.12 or later. Node.js 20 works too, from 20.19.
+- Gives: the packages of the console front-end, with its tools: Vite, TypeScript, Oxlint, Oxfmt, Vitest and
+  Playwright.
+- Needs: bun, and Node.js 22 from 22.12, Node.js 24, or Node.js 26 or later. Vitest sets this limit: it is the
+  strictest of the console front-end's tools.
 
 ```bash
 bun install --cwd frontend/console
@@ -33,11 +35,31 @@ bun install --cwd frontend/console
 
 - Writes: `frontend/console/node_modules/`. Git ignores that folder, so each clone runs the command.
 
+### Test browser
+
+- Source: https://playwright.dev/docs/browsers
+- Gives: the Chromium that the tests of the console front-end drive. Playwright does not use the Chrome of the
+  machine: it downloads its own build, the same for every developer.
+- Needs: the packages of the console front-end (`bun install --cwd frontend/console`).
+
+```bash
+bun run --cwd frontend/console playwright install chromium
+```
+
+- Then: on Linux, the browser also needs system libraries, which this command does not install. On Debian or Ubuntu,
+  run `bun run --cwd frontend/console playwright install-deps chromium` once. It asks for administrator rights, and
+  it knows no other Linux. macOS needs nothing more.
+- Behind a proxy: see [Behind a proxy](#behind-a-proxy).
+- Writes: a folder that all projects share, of about 590 MB: `~/Library/Caches/ms-playwright` on macOS,
+  `~/.cache/ms-playwright` on Linux. So each machine runs the command once, then again only when Playwright is
+  updated.
+
 ### Git hooks
 
 - Source: https://pre-commit.com/#3-install-the-git-hook-scripts
-- Gives: the checks of `.pre-commit-config.yaml` run on every commit, on the Python code and on the console.
-- Needs: the dev tools installed (`uv sync --all-packages`) and the console's packages
+- Gives: the checks of `.pre-commit-config.yaml` run on every commit, on the Python code and on the console
+  front-end.
+- Needs: the dev tools installed (`uv sync --all-packages`) and the packages of the console front-end
   (`bun install --cwd frontend/console`).
 
 ```bash
@@ -50,10 +72,11 @@ uv run pre-commit install
 
 ### Local development
 
-- Gives: the services running in containers, and the console on http://localhost:5180, served by Vite's dev server
-  on the machine. A service restarts when its code changes, and a page of the console updates when its code changes.
-- Needs: Docker with Compose, or Podman with `docker-compose`, which `podman compose` runs. Also the console's
-  packages (`bun install --cwd frontend/console`).
+- Gives: the services running in containers, and the console front-end on http://localhost:5180, served by Vite's
+  dev server on the machine. A service restarts when its code changes, and a page of the console front-end updates
+  when its code changes.
+- Needs: Docker with Compose, or Podman with `docker-compose`, which `podman compose` runs. Also the packages of the
+  console front-end (`bun install --cwd frontend/console`).
 
 ```bash
 cp infra/.env.example infra/.env
@@ -65,8 +88,8 @@ make start
   stopped: they stop a moment later.
 - The services and the dev server share the terminal. To give each its own, run `make start-services` in one
   terminal and `make start-console` in another.
-- The console calls an API on its own address: the dev server passes every path under `/v1/control/` on to the
-  Control API. So the browser needs no CORS. In production, the ingress does this routing.
+- The console front-end calls an API on its own address: the dev server passes every path under `/v1/control/` on
+  to the Control API. So the browser needs no CORS. In production, the ingress does this routing.
 - Writes: `infra/.env`. Git ignores that file, so each clone runs the copy once.
 
 ### Production images
@@ -83,7 +106,7 @@ make build-production-images
 
 ### Behind a proxy
 
-- Gives: the image builds and the containers reach the outside through the proxy.
+- Gives: the image builds, the containers and the download of the test browser reach the outside through the proxy.
 - Needs: the address of the proxy. Without a proxy, skip this part: nothing is passed.
 
 Set the three variables in the shell, or write them in `infra/.env`, then run `make start`:
@@ -96,6 +119,48 @@ export NO_PROXY=localhost,127.0.0.1
 
 - `NO_PROXY` lists the hosts to reach without the proxy.
 - `make build-production-images` reads the three variables from the shell only, not from `infra/.env`.
+- The download of the test browser, in `make install`, reads `HTTPS_PROXY` from the shell only too. It goes to
+  `cdn.playwright.dev`. If the proxy replaces the certificates, the download fails with a certificate error. Give
+  Node.js the company's certificate, then run the download again:
+
+```bash
+export NODE_EXTRA_CA_CERTS=/path/to/company-certificate.pem
+```
+
+## Check
+
+### Checks that need nothing running
+
+- Source: https://vitest.dev/guide/browser/
+- Gives: the format, lint and type checks on the Python code and on the console front-end, then its component
+  tests. Vitest runs these tests in a real browser, which shows no window.
+- Needs: everything `make install` installs, the test browser included.
+
+```bash
+make check
+```
+
+- Then: `make test` runs the component tests alone.
+- Writes: `frontend/console/.vitest/`, which holds a screenshot of the page when a test fails. Git ignores that
+  folder.
+
+### End-to-end tests
+
+- Source: https://playwright.dev/docs/test-webserver
+- Gives: the end-to-end tests of the console front-end. Playwright drives a real browser against the running
+  console front-end and the real Control API. It starts the services and the dev server when they do not run yet,
+  then stops them. When `make start` already runs, it uses what runs and leaves it running.
+- Needs: what `make start` needs, and the test browser.
+
+```bash
+make test-e2e
+```
+
+- Then: with Podman, add `CONTAINER_TOOL=podman`. After a run that started the services, their containers are
+  stopped, not removed: `make stop` removes them.
+- A test left with `test.only` makes the command fail. Otherwise, the run would say "passed" while the other tests
+  never ran.
+- Writes: `frontend/console/test-results/`, which holds the details of a failed test. Git ignores that folder.
 
 ## Coding assistance
 
@@ -146,3 +211,52 @@ claude plugin install docker-skills@docker --scope project
 
 - Then: restart Claude Code.
 - Writes: `.claude/settings.json`. Commit it.
+
+### TanStack
+
+- Source: https://tanstack.com/intent/latest/docs/getting-started/quick-start-consumers
+- Gives: TanStack's skills for Claude Code. They ship inside the installed TanStack packages, so they match the
+  installed versions. A block in `frontend/console/CLAUDE.md` tells Claude Code how to list them and how to load one.
+- Needs: the packages of the console front-end (`bun install --cwd frontend/console`), and an interactive terminal,
+  because the second command asks which packages may give skills.
+
+```bash
+bun add --dev @tanstack/intent --cwd frontend/console
+(cd frontend/console && bunx @tanstack/intent@latest install)
+mv frontend/console/AGENTS.md frontend/console/CLAUDE.md
+```
+
+- Then: answer "Choose packages or scopes" to the second command, and select the TanStack packages. With "Enable
+  all", any installed package could give instructions to Claude Code, even one that another package brings in.
+- The second command writes its block in `AGENTS.md`. Claude Code reads that file only when no `CLAUDE.md` sits in
+  the folder or above it, and the repo root has one, so the third command renames the file. Intent goes on updating
+  the renamed file. Above the block, add the line that tells to run its commands from `frontend/console`: from the
+  repo root, they find no skill.
+- Writes: `frontend/console/package.json` (the dependency and the `intent.skills` permission),
+  `frontend/console/bun.lock` and `frontend/console/CLAUDE.md`. Commit them.
+
+### Playwright
+
+- Source: https://playwright.dev/agent-cli/installation
+- Gives: the `playwright-cli` skill for Claude Code. With it, Claude Code drives a browser on the running console
+  front-end: it opens a page, reads its content, clicks and takes a screenshot. The tool and its skill ship inside
+  the installed Playwright packages, so they match the installed version.
+- Needs: the packages of the console front-end (`bun install --cwd frontend/console`) and the test browser.
+
+```bash
+mkdir -p frontend/console/.claude/skills
+ln -s ../../node_modules/playwright-core/lib/tools/skills/playwright-cli frontend/console/.claude/skills/playwright-cli
+```
+
+- Then: create `frontend/console/.playwright/cli.config.json` with `{ "browser": { "browserName": "chromium" } }`, so
+  the tool drives the test browser. Without that file, it drives the Google Chrome of the machine, and downloads a
+  browser when the machine has none.
+- Then: in `frontend/console/CLAUDE.md`, say how to call the tool: `bunx --no-install playwright cli <command>`, from
+  `frontend/console`, and never with `npx`. The skill's header lets `npx playwright` run without a question, and
+  `npx` downloads Playwright again when it runs outside `frontend/console`.
+- Then: in a Claude Code session that was already open, type `/reload-skills`. The skill appears once Claude Code
+  works on a file under `frontend/console`.
+- The skill is a link, not the copy that `playwright cli install --skills` makes, because a copy stays as it is when
+  Playwright is updated. The link leads nowhere until the packages of the console front-end are installed.
+- Writes: the link and the config file. Commit them. The tool writes its screenshots in
+  `frontend/console/.playwright-cli/`, which git ignores by itself.
