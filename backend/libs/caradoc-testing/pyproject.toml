@@ -1,0 +1,18 @@
+[project]
+name = "caradoc-testing"
+version = "0.1.0"
+description = "Helpers for the tests of the back-end packages"
+readme = "README.md"
+authors = [
+    { name = "Mamadou Diallo-Ext", email = "mamadou.diallo-ext@insee.fr" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "asgi-lifespan>=2.1.0",
+    "fastapi>=0.168.4",
+    "httpx2>=2.16.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

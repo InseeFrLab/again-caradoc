@@ -149,3 +149,8 @@ Add an entry here every time we lose time on something.
 - A program that shares a terminal with `docker compose up` needs `--menu=false` on the Compose command. Otherwise,
   Compose's keyboard shortcuts take the keyboard for themselves, so Ctrl+C sends no signal, and the other program
   never stops. `make start` runs the services and the console's dev server in one terminal this way.
+- To keep a path out of a development container, name it in two places: in `.dockerignore`, and in the `ignore` list
+  of the watch rules of `infra/compose.yaml`. The two do different jobs. `.dockerignore` says what the build of an
+  image may copy. The watch rules say which changed files `make start` copies into the running container. The watch
+  reads `.dockerignore` too, but ours holds a `*` line, and the watch then uses only its `!` lines. So with `**/tests`
+  in `.dockerignore` alone, the image has no tests, but a test file that changes is still copied into the container.

@@ -1,12 +1,20 @@
-# The build context of every image is the repo root. Everything is left out, except what an image needs.
+# The build context of every image is the repo root. This file says what a build may copy from it, in three parts.
+
+# 1. Leave out everything.
 *
+
+# 2. Bring back what an image needs.
 !pyproject.toml
 !uv.lock
 !backend
 !frontend
+
+# 3. Inside what was brought back, leave out what no image needs.
+# Compose's watch does not apply this part, so 'infra/compose.yaml' has its own 'ignore' lists.
 **/__pycache__
 **/*.py[cod]
 **/.ruff_cache
+**/tests
 **/node_modules
 **/dist
 **/.tanstack
@@ -18,3 +26,6 @@
 **/*.pem
 **/*.key
 **/*.http
+
+# Also left out: our own packages that no image needs. The library of test helpers is one: no image runs tests.
+backend/libs/caradoc-testing

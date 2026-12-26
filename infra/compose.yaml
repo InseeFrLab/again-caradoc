@@ -28,12 +28,20 @@ services:
       watch:
         # A changed file of this service or of a shared library is copied into the container, and the server
         # restarts. The code of the other services is not watched.
+        # The 'ignore' lists keep the tests and the library of test helpers out of the running container.
+        # '.dockerignore' keeps them out of the image only. Without these lists, a changed test file would be copied
+        # into the container: the "Known traps" of 'CLAUDE.md' say why.
         - action: sync
           path: ../backend/services/control-api
           target: /app/backend/services/control-api
+          ignore:
+            - "**/tests"
         - action: sync
           path: ../backend/libs
           target: /app/backend/libs
+          ignore:
+            - "**/tests"
+            - "caradoc-testing"
         # A changed 'uv.lock' means other dependencies, so the image is rebuilt.
         - action: rebuild
           path: ../uv.lock

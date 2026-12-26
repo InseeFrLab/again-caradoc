@@ -46,11 +46,13 @@ typecheck:
 	uv run --all-packages ty check
 	bun run --cwd frontend/console typecheck
 
-# Run the console's component tests, in a real browser that shows no window.
+# Run the tests that need nothing running: the back-end tests, then the component tests of the console front-end,
+# in a real browser that shows no window.
 test:
+	uv run --all-packages pytest
 	bun run --cwd frontend/console test
 
-# Run every check that needs nothing running: format, lint, types and the component tests.
+# Run every check that needs nothing running: format, lint, types and the tests above.
 check: check-lint-and-format typecheck test
 
 # Run the console's end-to-end tests, against the running console and the real Control API. The services and the

@@ -19,3 +19,9 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 caradoc-core = { workspace = true }
+caradoc-testing = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "caradoc-testing",
+]

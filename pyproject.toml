@@ -7,12 +7,15 @@ dependencies = []
 [tool.uv.workspace]
 members = [
     "backend/libs/caradoc-core",
+    "backend/libs/caradoc-testing",
     "backend/services/control-api",
 ]
 
 [dependency-groups]
 dev = [
+    "anyio>=4.16.0",
     "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.6",
     "ty>=0.0.112",
 ]
@@ -32,19 +35,27 @@ extend-select = [
     "ANN", # flake8-annotations: type annotations on functions
     "ASYNC", # flake8-async: blocking calls and other mistakes in async code
     "B", # flake8-bugbear: likely bugs and design problems
-    "D", # pydocstyle: docstring format
+    "D", # pydocstyle: a docstring that does not follow the Google format
     "DTZ", # flake8-datetimez: dates and times without a timezone
     "E", # pycodestyle: style errors from PEP 8
     "F", # pyflakes: errors such as unused imports and undefined names
     "FAST", # FastAPI: misuse of FastAPI routes and dependencies
     "ISC", # flake8-implicit-str-concat: string literals glued together
     "PLC", # pylint conventions: imports inside functions, non-ASCII names
-    "S", # flake8-bandit: security
-    "T20", # flake8-print: print calls
+    "PT", # flake8-pytest-style: pytest fixtures, markers and assertions written in an unusual way
+    "S", # flake8-bandit: unsafe code, such as a hardcoded password or a call to 'eval'
+    "T20", # flake8-print: a 'print' call left in the code
     "TID", # flake8-tidy-imports: relative and banned imports
 ]
 ignore = [
     "D1", # a docstring is not required everywhere
+]
+
+[tool.ruff.lint.per-file-ignores]
+# 'S101' forbids 'assert', because Python removes every 'assert' when it runs with '-O'. A test is never run
+# that way, and pytest checks a result with 'assert'.
+"backend/**/tests/**" = [
+    "S101",
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -58,6 +69,23 @@ allow-multiline = false
 
 [tool.ruff.format]
 docstring-code-format = true
+
+[tool.pytest]
+# Turns on all of pytest's strict options. Each one makes a mistake fail the run instead of passing unseen: an
+# unknown setting in this table, a marker that is not declared, two cases of a parametrized test with the same
+# id, a test marked as an expected failure that passes.
+strict = true
+# How pytest imports a test file. With 'importlib', it leaves 'sys.path' alone, so a test imports our packages
+# as they are installed, and two test files may have the same name.
+addopts = [
+    "--import-mode=importlib",
+]
+# Where the tests are. Without it, pytest searches the whole repo.
+testpaths = [
+    "backend",
+]
+# AnyIO's pytest plugin runs every 'async def' test and fixture, with no marker on them.
+anyio_mode = "auto"
 
 [tool.ty.rules]
 dynamic-function-decorator-return = "error"

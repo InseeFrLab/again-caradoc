@@ -12,7 +12,10 @@ assistance, which is done once for the repo, not once per clone.
 ### Python packages
 
 - Source: https://docs.astral.sh/uv/concepts/projects/sync/
-- Gives: the packages of every workspace member, with the dev tools: Ruff, ty and pre-commit.
+- Gives: the packages of every workspace member, with the dev tools: Ruff, ty, pre-commit and pytest. The back-end
+  tests also use AnyIO, which runs the async tests. One member, `caradoc-testing`, holds the helpers of those tests.
+  It brings httpx2, which calls an API without a server, and asgi-lifespan, which runs the startup and shutdown code
+  of an API in a test.
 - Needs: uv.
 
 ```bash
@@ -131,18 +134,20 @@ export NODE_EXTRA_CA_CERTS=/path/to/company-certificate.pem
 
 ### Checks that need nothing running
 
-- Source: https://vitest.dev/guide/browser/
-- Gives: the format, lint and type checks on the Python code and on the console front-end, then its component
-  tests. Vitest runs these tests in a real browser, which shows no window.
+- Sources: https://docs.pytest.org/en/stable/ and https://vitest.dev/guide/browser/
+- Gives: the format, lint and type checks on the Python code and on the console front-end, then the back-end tests
+  and the component tests of the console front-end. pytest runs the back-end tests. Vitest runs the component tests
+  in a real browser, which shows no window.
 - Needs: everything `make install` installs, the test browser included.
 
 ```bash
 make check
 ```
 
-- Then: `make test` runs the component tests alone.
-- Writes: `frontend/console/.vitest/`, which holds a screenshot of the page when a test fails. Git ignores that
-  folder.
+- Then: `make test` runs the tests alone. `uv run --all-packages pytest` runs the back-end tests alone, and takes
+  the path of one test file to run only that file.
+- Writes: `.pytest_cache/` at the repo root, where pytest keeps the tests that failed in the last run, and
+  `frontend/console/.vitest/`, which holds a screenshot of the page when a test fails. Git ignores both folders.
 
 ### End-to-end tests
 
