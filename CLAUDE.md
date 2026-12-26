@@ -114,6 +114,10 @@ which part: `delete_superseded_version_artifacts`.
 - Starting a job answers `202` with `{job_id}`.
 - A FastAPI dependency is exported with an `Annotated` alias next to it, so a route declares a type instead of repeating
   `= Depends(...)`.
+- Each API builds its application in a function, `create_application`, which takes the values it needs as arguments.
+  Its entry module calls that function once, and a test calls it too, so the test gets an application of its own. The
+  FastAPI skill prefers a module-level `app` to such a function: keep the function. What a route needs during a
+  request still comes from a dependency, as the skill says.
 
 ### Containers
 
