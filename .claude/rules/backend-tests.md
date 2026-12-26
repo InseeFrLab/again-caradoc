@@ -6,9 +6,13 @@ console front-end have their own rules, under `frontend/console/`.
 
 ## What to test
 
+- Check every change before saying it is done: run the code and see the result. A temporary test file in the
+  `tests/` folder of the package is a good way, because it gets the fixtures there. Delete it before the end.
+- Keep a test only for what is critical, because the application still changes a lot, and a kept test must be
+  changed with it. The other lines of this section are about the tests that are kept.
 - Test what is critical: a rule that costs a lot when it breaks. Examples: an access check, the shape of an error,
-  what the chat may read, the status a job ends with. Do not test every function and do not aim for a coverage
-  number, because each test costs time and tokens to write, to read and to run.
+  what the chat may read, the status a job ends with. Do not keep a test for every function and do not aim for a
+  coverage number, because each test costs time and tokens to write, to read and to run.
 - A test checks what the caller relies on, not how the code does it. Example: for an API, the status code, the
   `error_code` and the `details`. Not a `message` or a text that a library writes, because both can change.
 - A change to critical behaviour comes with its test, in the same change. After a change to code that has tests, run
