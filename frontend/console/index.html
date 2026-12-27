@@ -3,7 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>console</title>
+    <title>Again Caradoc</title>
+
+    <!-- The icon of the browser tab: the one of the French State, which ships inside react-dsfr. -->
+    <link rel="apple-touch-icon" href="./node_modules/@codegouvfr/react-dsfr/favicon/apple-touch-icon.png" />
+    <link rel="icon" href="./node_modules/@codegouvfr/react-dsfr/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="shortcut icon" href="./node_modules/@codegouvfr/react-dsfr/favicon/favicon.ico" type="image/x-icon" />
+
+    <!-- The styles of the DSFR. Before its 'dev', 'build' and 'test' commands, 'package.json' runs
+         'react-dsfr optimize-css', which keeps in these styles only the icons and the components that our code
+         uses. -->
+    <link rel="stylesheet" href="./node_modules/@codegouvfr/react-dsfr/main.css" />
+
+    <!-- The three weights of the Marianne font that every page shows. The browser downloads them at once, without
+         waiting for the styles, so the text is not first drawn in another font. -->
+    <link
+      rel="preload"
+      href="./node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Regular.woff2"
+      as="font"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="./node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Medium.woff2"
+      as="font"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="./node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Bold.woff2"
+      as="font"
+      crossorigin="anonymous"
+    />
   </head>
   <body>
     <div id="root"></div>

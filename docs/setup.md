@@ -93,6 +93,9 @@ make start
   terminal and `make start-console` in another.
 - The console front-end calls an API on its own address: the dev server passes every path under `/v1/control/` on
   to the Control API. So the browser needs no CORS. In production, the ingress does this routing.
+- When the dev server starts, it prepares the styles of the State's design system (DSFR), with only the components
+  and the icons that the code uses at that moment. So after the first use of a component or of an icon, stop
+  `make start` and run it again. Otherwise, the component shows without its styles.
 - Writes: `infra/.env`. Git ignores that file, so each clone runs the copy once.
 
 ### Production images

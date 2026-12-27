@@ -37,6 +37,8 @@ export default defineConfig({
   test: {
     // The files under 'e2e' are end-to-end tests, which Playwright runs.
     exclude: [...configDefaults.exclude, "e2e/**"],
+    // Runs before each test file: it loads the DSFR's styles and starts its script, as the app does.
+    setupFiles: ["./src/vitest.setup.ts"],
     // Before each test, Vitest puts back what an earlier test replaced with 'vi.spyOn', so a fake cannot leak into
     // the next test.
     restoreMocks: true,
@@ -46,6 +48,12 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: [{ browser: "chromium" }],
+      // The size of the page in a test: the one of a desktop screen, which the end-to-end tests use too. Vitest's
+      // default is the size of a phone, where the DSFR folds the header into a menu.
+      viewport: {
+        width: 1280,
+        height: 720,
+      },
     },
   },
 })

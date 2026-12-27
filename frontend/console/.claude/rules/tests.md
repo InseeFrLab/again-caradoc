@@ -33,10 +33,33 @@ These rules come from the docs of Vitest and Playwright, and apply to both kinds
 - A test name is short and says the behavior: `shows an error for an invalid email`.
 - A test relies on no other test: it prepares what it needs itself.
 
-Two points apply to component tests only:
+These points apply to component tests only:
 
-- Use Vitest's own functions: `render` from `vitest-browser-react`, the actions of a locator such as `click` and
-  `fill`, `userEvent` from `vitest/browser`, `vi.fn` and `vi.mock`. Jest and Testing Library are not installed, so
-  their functions do not exist here.
+- Render a screen with `renderRoute`, from `src/testing/render-route.tsx`: `const screen = await renderRoute("/")`.
+  It opens the path on a router made for the test, and renders `App`, the component that `src/main.tsx` renders
+  too. So a screen has the same wrapping in a test as in the app, and a test file builds no router and adds no
+  provider.
+- What every screen needs, such as a new provider, goes in `src/App.tsx`. The app and the tests then get it
+  together.
+- No function renders one component outside a route yet: ask before writing such a test.
+- For the rest, use Vitest's own functions: the actions of a locator such as `click` and `fill`, `userEvent` from
+  `vitest/browser`, `vi.fn` and `vi.mock`. Jest and Testing Library are not installed, so their functions do not
+  exist here.
 - `vi.spyOn` fails on a function imported from a module, because a real browser locks what a module exports. Use
   `vi.mock(import("./module"), { spy: true })` instead: it records the calls, and the real code still runs.
+- A component test does not go through `index.html` and `src/main.tsx`. So `src/vitest.setup.ts` loads the DSFR's
+  styles and starts its script before each test file, and `vite.config.ts` gives the page the size of a desktop
+  screen.
+- The router shows a page a moment after `renderRoute` returns. An action of a locator, such as `click`, waits for
+  its element. `userEvent.tab()` and `userEvent.keyboard()` wait for nothing, so wait for an element of the page
+  before them: `await expect.element(screen.getByRole("main")).toBeVisible()`. Otherwise, the test passes on one run
+  and fails on the next.
+
+## Known trap
+
+The first run after our code imports a package path for the first time can fail. Example: the first use of
+`@codegouvfr/react-dsfr/Button`. The output then holds `Vite unexpectedly reloaded a test` and
+`Vitest failed to find the runner`. The cause: Vite prepares each package path once and keeps the result. It meets
+the new path in the middle of the run, prepares it, then loads the page again, and that stops the tests. Run the
+tests a second time: they pass. A machine that has no kept result yet is not concerned, because Vite then reads
+all our code before the run.

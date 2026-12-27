@@ -9,7 +9,8 @@ the progress of each job. The root `CLAUDE.md` describes the platform and its vo
 - React 19 with the React Compiler, TypeScript, Vite, and TanStack Router with file-based routes.
 - TanStack Query for the calls to the APIs, and TanStack Table for the tables. Both are decided, and get installed
   with the first screen that needs them.
-- The French State design system (DSFR): see "Design system" below.
+- The French State design system (DSFR), and MUI for the components that it does not have: see "Design system"
+  below.
 - bun installs the packages. So run a package's command with `bunx --no-install`, from `frontend/console`, never
   with `npx` or `npm`: `npx` downloads a missing package without asking.
 
@@ -40,16 +41,23 @@ older than its installed version, so its docs win. For the console front-end:
 - TanStack: the skills of the "Skill Loading" section above. Each skill has a "Common Mistakes" section.
 - react-dsfr: https://react-dsfr.codegouv.studio/llms.txt lists every page. A page reads as Markdown at its address
   plus `.md`.
+- TSS-react: https://docs.tss-react.dev/llms.txt lists every page. A page reads as Markdown at its address plus
+  `.md`.
+- MUI: https://mui.com/material-ui/llms.txt lists every page, each at an address that ends in `.md`.
 - The DSFR itself: https://www.systeme-de-design.gouv.fr/
 
 ## Design system
 
 The screens use the French State design system (DSFR) through the library `react-dsfr`. Their own styles are
-written with TSS-react, which react-dsfr's docs recommend.
+written with TSS-react, which react-dsfr's docs recommend. MUI gives the components that the DSFR does not have,
+and react-dsfr gives them the colors, the font and the shapes of the DSFR.
 
-- The components of react-dsfr are shown at https://components.react-dsfr.codegouv.studio/
-- Before writing a component, look for it there, and use the one that exists. Write a new component only when none
-  fits, and say which ones you looked at.
+- The components of react-dsfr are shown at https://components.react-dsfr.codegouv.studio/. That site does not read
+  as text, so `.claude/rules/dsfr.md` says where to read them in the installed package.
+- Before writing a component, look for one that exists: in react-dsfr first, then in MUI. Write a new component only
+  when none fits, and say which ones you looked at.
+- `.claude/rules/dsfr.md` holds the rules: which component to use, styles, links, and the command that prepares the
+  DSFR's styles.
 
 ## Accessibility
 
@@ -89,7 +97,7 @@ Three commands of this tool matter here:
 - `close` stops the browser. End with it, so no browser keeps running. Stop the dev server and the services too
   when you started them yourself, and leave them running otherwise.
 
-## Before saying it is done
+## Before saying: 'it is done'
 
 - After any change to the console front-end, run `make check` from the repo root. It needs nothing running.
 - Run `make test-e2e` too when the change touches a screen that an end-to-end test covers, or adds such a test.

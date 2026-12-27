@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "react-dsfr optimize-css",
     "dev": "vite",
+    "prebuild": "react-dsfr optimize-css",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "pretest": "react-dsfr optimize-css",
     "test": "vitest run",
     "test:e2e": "playwright test --forbid-only",
     "lint": "oxlint",
@@ -16,9 +19,14 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
+    "@codegouvfr/react-dsfr": "^1.36.2",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tss-react": "^4.9.21"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",

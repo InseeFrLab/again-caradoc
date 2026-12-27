@@ -5,5 +5,5 @@ export const Route = createFileRoute("/")({
 })
 
 function HomePage() {
-  return <h1>Hello :)</h1>
+  return <h1>Bienvenue sur Again Caradoc</h1>
 }

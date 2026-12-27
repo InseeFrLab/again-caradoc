@@ -35,8 +35,9 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # The console's own files. '.dockerignore' leaves out the 'node_modules' of the machine, so the packages installed
 # above stay in place.
 COPY frontend/console/ ./
-# The 'build' command of 'package.json': the TypeScript compiler checks the types, then Vite writes the built files
-# to '/app/dist'. A type error stops the image build.
+# The 'build' command of 'package.json'. bun first runs 'prebuild', which keeps in the DSFR's styles only the icons
+# and the components that our code uses. Then the TypeScript compiler checks the types, and Vite writes the built
+# files to '/app/dist'. A type error stops the image build.
 RUN bun run build
 
 
