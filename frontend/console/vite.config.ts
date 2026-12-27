@@ -47,7 +47,11 @@ export default defineConfig({
       // The browser shows no window.
       headless: true,
       provider: playwright(),
-      instances: [{ browser: "chromium" }],
+      instances: [
+        {
+          browser: "chromium",
+        },
+      ],
       // The size of the page in a test: the one of a desktop screen, which the end-to-end tests use too. Vitest's
       // default is the size of a phone, where the DSFR folds the header into a menu.
       viewport: {

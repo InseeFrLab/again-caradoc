@@ -7,7 +7,14 @@ export default defineConfig({
     // The address of the console's dev server, so a test opens a page by its path alone.
     baseURL: "http://localhost:5180",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+      },
+    },
+  ],
   // What must run before the tests. Playwright checks each address. If it answers, Playwright uses what already runs
   // and leaves it running. Otherwise, it starts the command, and stops it after the tests.
   webServer: [
@@ -19,7 +26,10 @@ export default defineConfig({
       url: "http://localhost:8000/health",
       reuseExistingServer: true,
       // Without this, Playwright kills the command at once, and the containers keep running.
-      gracefulShutdown: { signal: "SIGTERM", timeout: 30_000 },
+      gracefulShutdown: {
+        signal: "SIGTERM",
+        timeout: 30_000,
+      },
       // The first start builds the image, which takes longer than the default minute.
       timeout: 180_000,
     },
