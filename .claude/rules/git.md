@@ -12,7 +12,7 @@
 - Changelog types: `feat` (new capability), `fix` (something broken for a user now works).
 - Silent types: `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`.
 - Pick the type by what the line would say in release notes. New code is `feat`; `fix` means a regression
-  against behaviour that once worked.
+  against behavior that once worked.
 - Message: imperative, lowercase, no trailing period. Say what the change gives a user, not which files moved.
 - **Never add attribution.** No `Co-Authored-By`, no `Generated with`, no assistant name, no session
   or tool link — in commit messages, PR descriptions or anywhere else in the history. A message says
@@ -48,7 +48,7 @@ Examples: components `caradoc-core`, `chat-service`, `web`; a workflow `document
 
 - Mark with `!` after the scope plus a `BREAKING CHANGE:` footer stating the migration:
   `feat(caradoc-core)!: replace CaradocError context kwargs`.
-- Mark it when the change forces action outside this repo, or changes behaviour silently: a renamed
+- Mark it when the change forces action outside this repo, or changes behavior silently: a renamed
   `error_code`, a changed response shape, a renamed environment variable, different transaction semantics.
 - Moving a module or renaming a parameter is not breaking. It fails loudly at import and the dependents are
   updated in the same change. While the libs are unpublished path dependencies nothing can be pinned to an

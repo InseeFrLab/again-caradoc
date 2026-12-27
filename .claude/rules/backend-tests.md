@@ -15,7 +15,7 @@ console front-end have their own rules, under `frontend/console/`.
   coverage number, because each test costs time and tokens to write, to read and to run.
 - A test checks what the caller relies on, not how the code does it. Example: for an API, the status code, the
   `error_code` and the `details`. Not a `message` or a text that a library writes, because both can change.
-- A change to critical behaviour comes with its test, in the same change. After a change to code that has tests, run
+- A change to critical behavior comes with its test, in the same change. After a change to code that has tests, run
   them.
 - Prove a new test: break the code on purpose, see the test fail, then put the code back. Otherwise, a test that can
   never fail goes unnoticed.
@@ -55,7 +55,7 @@ console front-end have their own rules, under `frontend/console/`.
 - The name of a test tells the case and the expected result:
   `test_unknown_route_answers_404_with_the_http_error_code`.
 - A test has three parts, in this order, with a blank line between them: prepare, do one action, check the result.
-  pytest calls them arrange, act and assert. One test covers one behaviour.
+  pytest calls them arrange, act and assert. One test covers one behavior.
 - A test file with several parts, such as test routes, fixtures and tests, separates them with the section banners
   that the root `Makefile` uses, so a part is found fast.
 - A test is `async def` when it awaits something, and `def` otherwise. It takes no marker, because AnyIO's plugin

@@ -61,7 +61,7 @@ without `alt`, or a click handler on a `div`. No tool checks the rest, so for ea
   stays visible.
 - Every form field has a label, and the text of a button or a link says what it does: "Publier le projet", not
   "Cliquez ici".
-- Headings give the structure of the page, and a piece of information never relies on colour alone.
+- Headings give the structure of the page, and a piece of information never relies on color alone.
 
 ## Rules
 

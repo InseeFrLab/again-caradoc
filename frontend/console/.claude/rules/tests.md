@@ -30,7 +30,7 @@ These rules come from the docs of Vitest and Playwright, and apply to both kinds
 - A fake (a mock) is code that replaces a real part during a test. Use as few as possible, so the test runs the real
   code of the screen. A test that fakes a part, then only checks that the fake was called, tests the fake.
 - Cover the hard cases, not only the success: an empty list, a loading state, an error, a wrong input.
-- A test name is short and says the behaviour: `shows an error for an invalid email`.
+- A test name is short and says the behavior: `shows an error for an invalid email`.
 - A test relies on no other test: it prepares what it needs itself.
 
 Two points apply to component tests only:
