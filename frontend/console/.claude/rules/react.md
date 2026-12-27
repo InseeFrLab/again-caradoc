@@ -1,5 +1,9 @@
 # React
 
+- Declare the props of a component in an `interface` named after it, above the component: `AppProps` for `App`,
+  then `function App({ router }: AppProps)`. Never type the props inline, as in
+  `function App({ router }: { router: RegisteredRouter })`, even for one prop, so every component reads the same
+  way. Oxlint reports an object type written with `type`. It does not report inline props, so check them yourself.
 - Do not write `useMemo`, `useCallback` or `memo`. The React Compiler runs at build time and already avoids
   computing a value or rendering a component again for nothing. So a hand-written one only adds code to maintain.
 - The one exception comes from React's docs: a value listed in the dependencies of an effect. An effect runs again

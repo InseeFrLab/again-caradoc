@@ -9,6 +9,8 @@
   "ignorePatterns": ["src/routeTree.gen.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
+    // An object type is written with 'interface', never with 'type', so all of them read the same way.
+    "typescript/consistent-type-definitions": "error",
     "react/only-export-components": [
       "warn",
       {
