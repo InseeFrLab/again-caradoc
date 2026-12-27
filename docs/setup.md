@@ -86,9 +86,11 @@ cp infra/.env.example infra/.env
 make start
 ```
 
-- Then: open http://localhost:5180. Ctrl+C stops everything, and `make stop` removes the containers. With Podman, add
-  `CONTAINER_TOOL=podman` to both `make` commands. With Podman, the prompt also comes back before the containers have
-  stopped: they stop a moment later.
+- Then: open http://localhost:5180. Ctrl+C stops everything, and `make stop-services` removes the containers. With
+  Podman, add `CONTAINER_TOOL=podman` to both `make` commands. With Podman, the prompt also comes back before the
+  containers have stopped: they stop a moment later.
+- From an IDE: when its run button starts `make start`, no terminal takes Ctrl+C. Stop the run with the stop button of
+  the IDE. `make stop-services` alone stops the services only, so the dev server would keep running.
 - The services and the dev server share the terminal. To give each its own, run `make start-services` in one
   terminal and `make start-console` in another.
 - The console front-end calls an API on its own address: the dev server passes every path under `/v1/control/` on
@@ -165,7 +167,7 @@ make test-e2e
 ```
 
 - Then: with Podman, add `CONTAINER_TOOL=podman`. After a run that started the services, their containers are
-  stopped, not removed: `make stop` removes them.
+  stopped, not removed: `make stop-services` removes them.
 - A test left with `test.only` makes the command fail. Otherwise, the run would say "passed" while the other tests
   never ran.
 - Writes: `frontend/console/test-results/`, which holds the details of a failed test. Git ignores that folder.

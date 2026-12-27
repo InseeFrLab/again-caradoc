@@ -1,5 +1,5 @@
 .PHONY: install lint-and-format check-lint-and-format typecheck test check test-e2e start start-services \
-	start-console stop build-production-images
+	start-console stop-services build-production-images
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Settings -------------------------------------------------------------------------------------------------------------
@@ -65,7 +65,8 @@ test-e2e:
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Start everything for development: the services in containers, and the console's dev server on the machine. Ctrl+C
-# stops both.
+# stops both. When the run button of an IDE starts this target, no terminal takes Ctrl+C: stop the run with the stop
+# button of the IDE.
 # The recipe starts a second 'make' and gives it the two targets below. '$(MAKE)' is the path of the 'make' program
 # that is running, so the second one is the same program. It receives the variables given on the command line, such
 # as 'CONTAINER_TOOL'. '--jobs=2' lets it run two targets at the same time, so the two share the terminal. Without
@@ -84,8 +85,9 @@ start-services:
 start-console:
 	bun run --cwd frontend/console dev --clearScreen false
 
-# Stop the services and remove their containers.
-stop:
+# Stop the services and remove their containers. This target leaves the console's dev server running: that one stops
+# when 'start' or 'start-console' is stopped.
+stop-services:
 	$(CONTAINER_TOOL) compose --file infra/compose.yaml down
 
 # ----------------------------------------------------------------------------------------------------------------------
