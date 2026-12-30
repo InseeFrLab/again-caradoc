@@ -2,6 +2,7 @@ import babel from "@rolldown/plugin-babel"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
+import { msw } from "msw/vite"
 import { defineConfig, configDefaults } from "vitest/config"
 
 // https://vite.dev/config/
@@ -18,6 +19,9 @@ export default defineConfig({
     }),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
+    // MSW answers in place of the APIs in the component tests. This plugin gives the test page MSW's script, which
+    // catches the requests. The built app holds nothing of MSW, because only the tests import it.
+    msw(),
   ],
   server: {
     // A port of our own, not Vite's default 5173, which any other Vite project on the machine also asks for.
@@ -37,7 +41,8 @@ export default defineConfig({
   test: {
     // The files under 'e2e' are end-to-end tests, which Playwright runs.
     exclude: [...configDefaults.exclude, "e2e/**"],
-    // Runs before each test file: it loads the DSFR's styles and starts its script, as the app does.
+    // Runs before each test file: it loads the DSFR's styles and starts its script, as the app does. It also starts
+    // MSW.
     setupFiles: ["./src/testing/vitest.setup.ts"],
     // Before each test, Vitest puts back what an earlier test replaced with 'vi.spyOn', so a fake cannot leak into
     // the next test.

@@ -8,7 +8,7 @@ from fastapi import FastAPI, status
 from caradoc_core.exceptions.exception_handlers import register_exception_handlers
 from caradoc_core.middlewares.request_logging import RequestLoggingMiddleware
 from caradoc_core.schemas.error_response import ErrorResponse
-from control_api.routes import health
+from control_api.routes import health, v1
 
 
 def create_application(
@@ -34,6 +34,10 @@ def create_application(
     app = FastAPI(
         title="Control API",
         responses=responses,
+        # The front-end client is generated from the OpenAPI schema, and names a hook after the ID of its route.
+        # By default, FastAPI builds that ID from the function, the path and the method. The function's name alone gives
+        # a short hook name: 'start_demo_job' gives 'useStartDemoJob'.
+        generate_unique_id_function=lambda route: route.name,
     )
 
     register_exception_handlers(
@@ -50,5 +54,6 @@ def create_application(
     app.add_middleware(CorrelationIdMiddleware)
 
     app.include_router(health.router)
+    app.include_router(v1.router)
 
     return app

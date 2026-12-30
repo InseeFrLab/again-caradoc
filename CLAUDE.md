@@ -107,6 +107,9 @@ which part: `delete_superseded_version_artifacts`.
 
 - Each API has its own versioned prefix. Example: the Control API under `/v1/control/`, the Jobs API under
   `/v1/jobs/`.
+- The route files of a version sit in a folder named after it, `routes/v1/`. Its `__init__.py` sets the prefix and
+  gathers the routes. A route outside the prefix, such as `/health`, stays in `routes/`, so the folder shows what is
+  under the prefix.
 - A schema is a class that describes what an API receives or answers, such as `JobStartedResponse`. It never sits in
   a route file: it goes in `schemas/`, with one file per subject. A schema that every API uses, such as
   `ErrorResponse`, goes in `caradoc_core/schemas/`. The word "model" is kept for the tables of the catalog.
@@ -117,6 +120,12 @@ which part: `delete_superseded_version_artifacts`.
 - The health route `/health` is the one exception to both: it sits outside the prefix and takes no token, because
   the platform's probe calls it without one.
 - Starting a job answers `202` with `{job_id}`.
+- The name of a route's function is public, because the front-end client is generated from it: `start_demo_job`
+  gives the hook `useStartDemoJob`. So write a verb, then the full name of what it acts on:
+  `list_source_documents`, not `list` or `get_docs`.
+- That name is unique inside one API. Otherwise, orval, the tool that generates the client, refuses to run.
+- A change to a route or to its types changes the client. So run `make generate-api-client`, and update the front-end
+  in the same change.
 - A FastAPI dependency is exported with an `Annotated` alias next to it, so a route declares a type instead of repeating
   `= Depends(...)`.
 - Each API builds its application in a function, `create_application`, which takes the values it needs as arguments.

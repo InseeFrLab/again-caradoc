@@ -27,10 +27,10 @@ uv sync --all-packages
 ### Console front-end packages
 
 - Source: https://bun.com/docs/pm/cli/install
-- Gives: the packages of the console front-end, with its tools: Vite, TypeScript, Oxlint, Oxfmt, Vitest and
-  Playwright.
-- Needs: bun, and Node.js 22 from 22.12, Node.js 24, or Node.js 26 or later. Vitest sets this limit: it is the
-  strictest of the console front-end's tools.
+- Gives: the packages of the console front-end, with its tools: Vite, TypeScript, Oxlint, Oxfmt, orval, Vitest, MSW
+  and Playwright.
+- Needs: bun, and Node.js 22 from 22.19, Node.js 24, or Node.js 26 or later. orval sets the limit on Node.js 22, and
+  Vitest sets the others: they are the strictest of the console front-end's tools.
 
 ```bash
 bun install --cwd frontend/console
@@ -100,6 +100,24 @@ make start
   `make start` and run it again. Otherwise, the component shows without its styles.
 - Writes: `infra/.env`. Git ignores that file, so each clone runs the copy once.
 
+### API client
+
+- Source: https://orval.dev/docs/guides/react-query.md
+- Gives: the code that the console front-end uses to call the Control API: the types, and one hook per route. orval
+  generates it from the OpenAPI schema of the API, which FastAPI builds from the routes. So run the command after a
+  change to a route.
+- Needs: the Python packages and the packages of the console front-end. No service has to run.
+
+```bash
+make generate-api-client
+```
+
+- Then: review the changed files, and commit them with the route. The command commits nothing.
+- `make check` and the git hook fail when these files no longer match the API. To run that check alone, use
+  `make check-api-client`. It changes none of them.
+- Writes: `frontend/console/src/api/generated/`. Never edit these files by hand, because the next run replaces them.
+  Also `frontend/console/openapi/`, which holds the OpenAPI schema that orval reads. Git ignores that folder.
+
 ### Production images
 
 - Gives: the production image of every component, named `caradoc-<component>:production`. Development does not need
@@ -140,9 +158,9 @@ export NODE_EXTRA_CA_CERTS=/path/to/company-certificate.pem
 ### Checks that need nothing running
 
 - Sources: https://docs.pytest.org/en/stable/ and https://vitest.dev/guide/browser/
-- Gives: the format, lint and type checks on the Python code and on the console front-end, then the back-end tests
-  and the component tests of the console front-end. pytest runs the back-end tests. Vitest runs the component tests
-  in a real browser, which shows no window.
+- Gives: the format, lint and type checks on the Python code and on the console front-end, and the check of the
+  [API client](#api-client). Then the back-end tests and the component tests of the console front-end. pytest runs the
+  back-end tests. Vitest runs the component tests in a real browser, which shows no window.
 - Needs: everything `make install` installs, the test browser included.
 
 ```bash

@@ -34,6 +34,15 @@ repos:
         language: unsupported
         files: ^frontend/console/(package\.json|bun\.lock)$
         pass_filenames: false
+      # Check that the generated API client still matches the Control API. Changes nothing. It runs when a commit
+      # touches what the client is made from: the code of the API and of the shared libraries, the settings of orval,
+      # and the lock files, because an update of FastAPI or of orval can change the client too.
+      - id: api-client-check
+        name: "console: API client check (orval)"
+        entry: make check-api-client
+        language: unsupported
+        files: ^backend/(services/control-api|libs)/|^frontend/console/(src/api/generated/|orval\.config\.ts$|bun\.lock$)|^uv\.lock$
+        pass_filenames: false
       # Lint the whole console and apply the safe fixes.
       - id: oxlint
         name: "console: lint (oxlint)"

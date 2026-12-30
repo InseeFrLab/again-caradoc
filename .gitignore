@@ -36,6 +36,7 @@ dist/
 .tanstack/
 .vitest/
 test-results/
+frontend/console/openapi/
 
 # ----------------
 # IDE module files

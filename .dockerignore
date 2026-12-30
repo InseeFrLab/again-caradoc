@@ -21,6 +21,7 @@
 **/.vitest
 **/test-results
 **/.playwright-cli
+frontend/console/openapi
 **/.DS_Store
 **/.env*
 **/*.pem

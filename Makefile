@@ -1,5 +1,6 @@
-.PHONY: install lint-and-format check-lint-and-format typecheck test check test-e2e start start-services \
-	start-console stop-services build-production-images
+.PHONY: install write-openapi-schema generate-api-client check-api-client lint-and-format \
+	check-lint-and-format typecheck test check test-e2e start start-services start-console stop-services \
+	build-production-images
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Settings -------------------------------------------------------------------------------------------------------------
@@ -22,6 +23,27 @@ install:
 	bun install --cwd frontend/console
 	bun run --cwd frontend/console playwright install chromium
 	uv run pre-commit install
+
+# ----------------------------------------------------------------------------------------------------------------------
+# API client -----------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Write the OpenAPI schema of the Control API, which lists its routes and its types. The two targets below need
+# it. Git and the images leave this file out, because each run writes it again.
+write-openapi-schema:
+	uv run --all-packages python backend/services/control-api/scripts/write_openapi_schema.py \
+		frontend/console/openapi/control-api.json
+
+# Write the code that the console front-end uses to call the Control API: the types and the hooks. Run it after a
+# change to a route, review the changed files, then commit them with the route.
+generate-api-client: write-openapi-schema
+	bun run --cwd frontend/console generate-api-client
+
+# Report the files of that code that no longer match the Control API. Changes none of them.
+# The '@' keeps 'make' from printing the recipe. Otherwise, its message would show even when all is up to date.
+check-api-client: write-openapi-schema
+	@bun run --cwd frontend/console check-api-client \
+		|| { echo "If files are listed above, run 'make generate-api-client', then review them."; exit 1; }
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Checks ---------------------------------------------------------------------------------------------------------------
@@ -52,8 +74,8 @@ test:
 	uv run --all-packages pytest
 	bun run --cwd frontend/console test
 
-# Run every check that needs nothing running: format, lint, types and the tests above.
-check: check-lint-and-format typecheck test
+# Run every check that needs nothing running: format, lint, the API client, types and the tests above.
+check: check-lint-and-format check-api-client typecheck test
 
 # Run the console's end-to-end tests, against the running console and the real Control API. The services and the
 # dev server are started when they do not run yet, then stopped.

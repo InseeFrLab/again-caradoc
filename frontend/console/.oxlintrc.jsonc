@@ -6,7 +6,8 @@
     "denyWarnings": true
   },
   // Files ignored through '.gitignore' are already skipped. So this list holds only files that git tracks.
-  "ignorePatterns": ["src/routeTree.gen.ts"],
+  // They are generated: a problem in them cannot be fixed by hand.
+  "ignorePatterns": ["src/routeTree.gen.ts", "src/api/generated"],
   "rules": {
     "react/rules-of-hooks": "error",
     // A file name uses dashes, as in 'project-card.tsx'. The names that the router needs, as '__root.tsx', pass too.

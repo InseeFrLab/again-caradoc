@@ -7,8 +7,10 @@ the progress of each job. The root `CLAUDE.md` describes the platform and its vo
 ## Stack
 
 - React 19 with the React Compiler, TypeScript, Vite, and TanStack Router with file-based routes.
-- TanStack Query for the calls to the APIs, and TanStack Table for the tables. Both are decided, and get installed
-  with the first screen that needs them.
+- TanStack Query for the calls to the APIs. orval generates its hooks and their types from the OpenAPI schema of each
+  API, and MSW answers in place of the APIs in the component tests. `.claude/rules/api-calls.md` and
+  `.claude/rules/tests.md` hold the rules.
+- TanStack Table for the tables. It is decided, and gets installed with the first screen that needs it.
 - The French State design system (DSFR), and MUI for the components that it does not have: see "Design system"
   below.
 - bun installs the packages. So run a package's command with `bunx --no-install`, from `frontend/console`, never
@@ -38,7 +40,14 @@ older than its installed version, so its docs win. For the console front-end:
 
 - React: https://react.dev/llms.txt lists every page. A page reads as Markdown at its address plus `.md`. React's
   own lists of mistakes are the pages "You Might Not Need an Effect" and "Rules of React".
-- TanStack: the skills of the "Skill Loading" section above. Each skill has a "Common Mistakes" section.
+- TanStack Router: the skills of the "Skill Loading" section above. Each skill has a "Common Mistakes" section.
+- TanStack Query: https://tanstack.com/llms.txt lists the TanStack docs. A page reads as Markdown at its address plus
+  `.md`, such as https://tanstack.com/query/latest/docs/framework/react/overview.md. Its package ships no skill.
+- orval: https://orval.dev/llms.txt lists every page. A page reads as Markdown at its address plus `.md`.
+- MSW: https://mswjs.io/guides/best-practices/ comes first. The site gives no Markdown, but the source of its pages
+  does, such as
+  https://raw.githubusercontent.com/mswjs/mswjs.io/main/src/content/guides/best-practices/structuring-handlers.md.
+  `.claude/rules/tests.md` names two places where these docs do not match the installed version.
 - react-dsfr: https://react-dsfr.codegouv.studio/llms.txt lists every page. A page reads as Markdown at its address
   plus `.md`.
 - TSS-react: https://docs.tss-react.dev/llms.txt lists every page. A page reads as Markdown at its address plus
