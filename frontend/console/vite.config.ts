@@ -38,7 +38,7 @@ export default defineConfig({
     // The files under 'e2e' are end-to-end tests, which Playwright runs.
     exclude: [...configDefaults.exclude, "e2e/**"],
     // Runs before each test file: it loads the DSFR's styles and starts its script, as the app does.
-    setupFiles: ["./src/vitest.setup.ts"],
+    setupFiles: ["./src/testing/vitest.setup.ts"],
     // Before each test, Vitest puts back what an earlier test replaced with 'vi.spyOn', so a fake cannot leak into
     // the next test.
     restoreMocks: true,

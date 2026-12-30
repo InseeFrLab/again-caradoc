@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 import { userEvent } from "vitest/browser"
 
-import { renderRoute } from "../testing/render-route"
+import { renderApp } from "../testing/render-app"
 
 // These tests are about the frame that every page shares: skip links, header and footer. They show it around the home
 // page.
@@ -18,8 +18,8 @@ test.for([
     targetRole: "contentinfo",
   },
 ] as const)("the skip link '$linkName' leads to its part of the page", async ({ tabPresses, linkName, targetRole }) => {
-  const screen = await renderRoute("/")
-  // The router shows the page a moment after 'renderRoute' returns, so wait for it before pressing a key.
+  const screen = await renderApp("/")
+  // The router shows the page a moment after 'renderApp' returns, so wait for it before pressing a key.
   await expect.element(screen.getByRole("main")).toBeVisible()
 
   // A keyboard user reaches the skip links with the first presses of the Tab key, then follows one with Enter.
@@ -43,7 +43,7 @@ test.for([
     placeRole: "contentinfo",
   },
 ] as const)("the display settings open from the $placeName", async ({ placeRole }) => {
-  const screen = await renderRoute("/")
+  const screen = await renderApp("/")
   const displaySettings = screen.getByRole("dialog", { name: "Paramètres d'affichage" })
 
   await screen.getByRole(placeRole).getByRole("button", { name: "Paramètres d'affichage" }).click()

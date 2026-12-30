@@ -4,6 +4,6 @@
 
 // The styles of the DSFR, the file that 'index.html' links.
 import "@codegouvfr/react-dsfr/main.css"
-import { startDsfr } from "./dsfr"
+import { startDsfr } from "../dsfr"
 
 startDsfr()

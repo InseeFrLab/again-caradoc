@@ -7,7 +7,7 @@ interface AppProps {
   router: RegisteredRouter
 }
 
-// Everything that the app renders. 'main.tsx' renders it for the app, and 'renderRoute' for a component test, each
+// Everything that the app renders. 'main.tsx' renders it for the app, and 'renderApp' for a component test, each
 // with a router of its own. So a test shows a page inside the same wrapping as the app.
 export function App({ router }: AppProps) {
   return (

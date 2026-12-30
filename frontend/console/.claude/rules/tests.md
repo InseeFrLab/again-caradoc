@@ -35,7 +35,7 @@ These rules come from the docs of Vitest and Playwright, and apply to both kinds
 
 These points apply to component tests only:
 
-- Render a screen with `renderRoute`, from `src/testing/render-route.tsx`: `const screen = await renderRoute("/")`.
+- Render a screen with `renderApp`, from `src/testing/render-app.tsx`: `const screen = await renderApp("/")`.
   It opens the path on a router made for the test, and renders `App`, the component that `src/main.tsx` renders
   too. So a screen has the same wrapping in a test as in the app, and a test file builds no router and adds no
   provider.
@@ -47,10 +47,10 @@ These points apply to component tests only:
   exist here.
 - `vi.spyOn` fails on a function imported from a module, because a real browser locks what a module exports. Use
   `vi.mock(import("./module"), { spy: true })` instead: it records the calls, and the real code still runs.
-- A component test does not go through `index.html` and `src/main.tsx`. So `src/vitest.setup.ts` loads the DSFR's
-  styles and starts its script before each test file, and `vite.config.ts` gives the page the size of a desktop
+- A component test does not go through `index.html` and `src/main.tsx`. So `src/testing/vitest.setup.ts` loads the
+  DSFR's styles and starts its script before each test file, and `vite.config.ts` gives the page the size of a desktop
   screen.
-- The router shows a page a moment after `renderRoute` returns. An action of a locator, such as `click`, waits for
+- The router shows a page a moment after `renderApp` returns. An action of a locator, such as `click`, waits for
   its element. `userEvent.tab()` and `userEvent.keyboard()` wait for nothing, so wait for an element of the page
   before them: `await expect.element(screen.getByRole("main")).toBeVisible()`. Otherwise, the test passes on one run
   and fails on the next.
