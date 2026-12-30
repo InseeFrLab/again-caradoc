@@ -107,6 +107,11 @@ which part: `delete_superseded_version_artifacts`.
 
 - Each API has its own versioned prefix. Example: the Control API under `/v1/control/`, the Jobs API under
   `/v1/jobs/`.
+- A schema is a class that describes what an API receives or answers, such as `JobStartedResponse`. It never sits in
+  a route file: it goes in `schemas/`, with one file per subject. A schema that every API uses, such as
+  `ErrorResponse`, goes in `caradoc_core/schemas/`. The word "model" is kept for the tables of the catalog.
+- A route never returns a table directly, but a schema that names each field. Otherwise, a new column of the table
+  would show up in the API without anyone deciding it.
 - Every request carries the identity provider's token. How it travels, in a bearer header or in a secure cookie, is
   not decided yet: ask before building the token check.
 - The health route `/health` is the one exception to both: it sits outside the prefix and takes no token, because

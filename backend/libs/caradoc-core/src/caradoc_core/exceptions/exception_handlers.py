@@ -33,7 +33,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from caradoc_core.exceptions.exceptions import CaradocError
-from caradoc_core.models.error_response import ErrorResponse
+from caradoc_core.schemas.error_response import ErrorResponse
 
 logger = structlog.stdlib.get_logger(__name__)
 

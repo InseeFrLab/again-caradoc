@@ -66,7 +66,7 @@ console front-end have their own rules, under `frontend/console/`.
 - A package that tests an application defines the `api_client` fixture in its `tests/conftest.py`, with
   `open_api_client`. That fixture calls the application of the `app` fixture. So the package, or a test file,
   defines its own `app` fixture.
-- A route made for a test is named after what it does in the test: `/raise-unexpected-error`, not `/bug`. A model
+- A route made for a test is named after what it does in the test: `/raise-unexpected-error`, not `/bug`. A schema
   made for a test takes its words from our app: `Project` and `Source`, not `Person` and `Address`.
 - The `api_client` fixture raises an unhandled exception again in the test. To read the 500 answer instead, a test
   builds its own client with `raise_app_exceptions=False`.

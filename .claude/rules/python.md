@@ -25,7 +25,7 @@ Default to pure: same arguments in, same value out.
 - Absolute imports by package name.
 - Do not import one service from another. Shared code goes in `backend/libs/`.
 - Do not duplicate a helper that exists in `backend/libs/`. Search first.
-- A model that two components exchange lives in a shared library under `backend/libs/`.
+- A class that two components exchange, such as a schema, lives in a shared library under `backend/libs/`.
 
 ## Settings
 

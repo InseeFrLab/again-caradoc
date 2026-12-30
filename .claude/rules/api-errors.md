@@ -71,7 +71,7 @@ body `ErrorResponse`: `{error_code, message, request_id, details?}`.
 - `CaradocError` and its subclasses: the status comes from the class's `status_code`, the body from the exception's
   `error_code`, `message` and `details`. Example: `JobAlreadyRunningError` gives `409` with
   `"error_code": "job_already_running"`.
-- `RequestValidationError`, raised by FastAPI when a request does not match its model: 422 / `validation_error`, with
+- `RequestValidationError`, raised by FastAPI when a request does not match its schema: 422 / `validation_error`, with
   one entry per bad field in `details`: `{"address.city": "Field required"}`. The texts are FastAPI's, in English, so
   a front-end shows its own sentence for a 422.
 - `HTTPException` raised by Starlette or FastAPI's own helpers (unknown route, wrong method): a flat `http_error`. The
