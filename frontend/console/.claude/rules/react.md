@@ -1,5 +1,9 @@
 # React
 
+- Name a file in lower case, with dashes between the words, whatever it holds: `project-card.tsx` for a component,
+  `use-projects.ts` for a hook. The names in the code do not change: `ProjectCard`, `useProjects`. Oxlint reports any
+  other style. The file of a route follows the router instead, because its name gives the address of the page:
+  `projects.$projectId.tsx`.
 - Declare the props of a component in an `interface` named after it, above the component: `AppProps` for `App`,
   then `function App({ router }: AppProps)`. Never type the props inline, as in
   `function App({ router }: { router: RegisteredRouter })`, even for one prop, so every component reads the same

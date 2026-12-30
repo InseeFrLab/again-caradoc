@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRouter } from "@tanstack/react-router"
 import { render, type RenderResult } from "vitest-browser-react"
 
-import { App } from "../App"
+import { App } from "../app"
 import { routeTree } from "../routeTree.gen"
 
 // Render the page of one route in a component test, inside the same 'App' as the real app.

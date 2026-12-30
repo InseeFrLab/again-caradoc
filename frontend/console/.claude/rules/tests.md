@@ -39,7 +39,7 @@ These points apply to component tests only:
   It opens the path on a router made for the test, and renders `App`, the component that `src/main.tsx` renders
   too. So a screen has the same wrapping in a test as in the app, and a test file builds no router and adds no
   provider.
-- What every screen needs, such as a new provider, goes in `src/App.tsx`. The app and the tests then get it
+- What every screen needs, such as a new provider, goes in `src/app.tsx`. The app and the tests then get it
   together.
 - No function renders one component outside a route yet: ask before writing such a test.
 - For the rest, use Vitest's own functions: the actions of a locator such as `click` and `fill`, `userEvent` from

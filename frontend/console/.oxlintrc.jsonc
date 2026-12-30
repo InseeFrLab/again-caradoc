@@ -9,6 +9,13 @@
   "ignorePatterns": ["src/routeTree.gen.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
+    // A file name uses dashes, as in 'project-card.tsx'. The names that the router needs, as '__root.tsx', pass too.
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase"
+      }
+    ],
     // An object type is written with 'interface', never with 'type', so all of them read the same way.
     "typescript/consistent-type-definitions": "error",
     "react/only-export-components": [

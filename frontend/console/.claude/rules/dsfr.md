@@ -95,7 +95,7 @@ the components that our code uses. `package.json` runs it before its `dev`, `bui
 
 ## MUI
 
-- `MuiDsfrThemeProvider`, in `src/App.tsx`, gives every MUI component the look of the DSFR, in both themes. So a
+- `MuiDsfrThemeProvider`, in `src/app.tsx`, gives every MUI component the look of the DSFR, in both themes. So a
   MUI component needs no color, font or shape of its own.
 - A component test renders `App` too, through `renderRoute`. So a MUI component has the same look in a test as in
   the app, and the test adds no provider of its own. `tests.md` describes `renderRoute`.
